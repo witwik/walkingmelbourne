@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Move my Walking Melbourne data</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:auto;padding:24px;color:#23372e;background:#fbf6ea}button{font:inherit;font-weight:700;padding:13px 18px;margin:6px 6px 6px 0;border:0;border-radius:10px;background:#b94f18;color:#fff}textarea{width:100%;height:9em;font:14px monospace}</style></head><body>
+<h1>Move my data to Walk On</h1>
+<p>This reads your saved and explored walks from this browser. It changes nothing here, and your Camino journal stays on this site.</p>
+<p id="sum"></p><p><button id="copy">Copy my data</button><button id="save">Save as a file</button></p>
+<p>In Walk On, open Settings, choose Bring data in, then paste it or pick the file.</p><textarea id="out" readonly aria-label="Your data"></textarea>
+<script>
+// Read only. Place this file beside index.html on the old site, because a browser only lets a site read its own data.
+function read(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+var saved=read('walking-melbourne-saved-v1')||[],visited=read('walking-melbourne-visited-v1')||[];
+var text=JSON.stringify({format:'walk-on-backup',version:1,exportedAt:new Date().toISOString(),legacy:{saved:saved,visited:visited}});
+document.getElementById('out').value=text;
+document.getElementById('sum').textContent='Found '+saved.length+' saved walks and '+visited.length+' explored walks.';
+document.getElementById('copy').onclick=function(){var b=this;navigator.clipboard.writeText(text).then(function(){b.textContent='Copied'},function(){document.getElementById('out').select()})};
+document.getElementById('save').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='walking-melbourne-transfer.json';a.click()};
+</script></body></html>
